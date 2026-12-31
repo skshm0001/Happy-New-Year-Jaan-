@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy New Year, my love</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;background:radial-gradient(circle at 50% 0,#8a3d7a,#3d1a52 45%,#170b2e) fixed;color:#fff5f8;font-family:Quicksand,system-ui,sans-serif;font-weight:500;display:flex;align-items:center;justify-content:center;text-align:center;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+main{margin:20px;padding:28px 20px;max-width:420px;width:calc(100% - 40px);background:#ffffff14;border:1px solid #ffc2da55;border-radius:32px;box-shadow:0 0 60px #ff8fc444}
+h1{font-family:'Dancing Script',cursive;font-size:clamp(2.4rem,11vw,3.4rem);line-height:1.15;margin:0 0 10px;color:#ffd1e3;text-shadow:0 0 18px #ff6fae}
+#timer{font-size:clamp(2.2rem,11vw,3rem);font-weight:700;color:#ffe3a3;font-variant-numeric:tabular-nums}
+.gift{position:relative;width:130px;height:104px;margin:48px auto 24px;animation:bob 2.5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.box,.lid{position:absolute;border-radius:10px;background:linear-gradient(135deg,#ff9ac6,#e8548f)}
+.box{inset:0}
+.lid{left:-10px;right:-10px;top:-22px;height:32px;z-index:1;transition:transform 1s,opacity 1s}
+.box:after,.lid:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:18px;margin-left:-9px;background:#ffe3a3}
+.bow{position:absolute;top:-30px;width:100%;font-size:2rem}
+.open .lid{transform:translate(60px,-90px) rotate(35deg);opacity:0}
+#surprise,#hint{display:none}
+.open #surprise{display:block;animation:in 1.2s}
+.open #before{display:none}
+@keyframes in{from{opacity:0;transform:scale(.85)}}
+p{line-height:1.7}
+.bless{background:#ffffff14;border-radius:20px;padding:16px}
+#wish{font-family:'Dancing Script',cursive;font-size:1.6rem;min-height:3.4em;color:#ffe3ee}
+button{font:700 1rem Quicksand,system-ui,sans-serif;background:#ff9ac6;color:#3d1a52;border:0;border-radius:99px;padding:13px 26px;cursor:pointer}
+.float{position:fixed;bottom:-40px;pointer-events:none;animation:up 9s linear forwards}
+@keyframes up{to{transform:translateY(-115vh) rotate(25deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.float,canvas{display:none}.gift{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<main>
+  <div id="before">
+    <h1>Something sweet is waiting for you 💌</h1>
+    <p>Tap once, turn your volume up and wait with me.</p>
+    <div id="timer" role="timer">--:--:--</div>
+  </div>
+  <div id="surprise" aria-live="polite">
+    <h1>Happy New Year, my love 💖</h1>
+    <p class="bless">🌸 May 2027 bless you with good health, a peaceful heart and endless reasons to smile. May every door you knock on open, may your family stay safe and happy, and may you always know how deeply you are loved. 🤍</p>
+  </div>
+  <div class="gift" aria-hidden="true">
+    <div class="box"></div><div class="lid"><div class="bow">🎀</div></div>
+  </div>
+  <p id="wish" aria-live="polite"></p>
+  <p id="hint">Tap anywhere for our music 🎵</p>
+</main>
+<audio id="song" src="song.mp3" loop preload="auto"></audio>
+
+<script>
+const wishes = [
+  "I hope 2027 makes you smile until your cheeks hurt.",
+  "I hope every dream you’re chasing comes closer.",
+  "I wish you cosy days, good food and very few bad moods.",
+  "Thank you for being my favourite person.",
+  "May you always feel as loved as you make me feel.",
+  "I wish us more long walks and longer talks.",
+  "May your worries be tiny and your wins be huge.",
+  "I hope we make memories we laugh about for years.",
+  "May you be healthy, happy and proud of yourself.",
+  "I wish for more of your laugh. It’s my favourite sound.",
+  "Whatever this year brings, I’m on your team.",
+  "My resolution: more time with you. 💞"
+];
+const $ = id => document.getElementById(id);
+let w = 0, opened = false;
+function showWish() { $('wish').textContent = wishes[w++ % wishes.length]; }
+if ($('next')) $('next').onclick = showWish;
+
+// Music: song.mp3 if uploaded, otherwise a soft built-in tune
+const song = $('song');
+let ac, loop, n = 0, missing = false;
+song.onerror = () => { missing = true; if (opened) music(); };
+const tune = [523,659,784,1047,784,659,587,698,880,698,523,659,784,659,587,494];
+function note() {
+  if (ac.state !== 'running') return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.type = 'sine';
+  o.frequency.value = tune[n++ % tune.length];
+  g.gain.setValueAtTime(.15, t);
+  g.gain.exponentialRampToValueAtTime(.001, t + 1);
+  o.connect(g).connect(ac.destination);
+  o.start(t); o.stop(t + 1);
+}
+function audio() {
+  const A = window.AudioContext || window.webkitAudioContext;
+  ac = ac || new A();
+  ac.resume();
+}
+function music() {
+  if (missing) {
+    audio();
+    if (!loop) loop = setInterval(note, 450);
+    setTimeout(() => $('hint').style.display = ac.state === 'running' ? 'none' : 'block', 300);
+    return;
+  }
+  song.muted = false;
+  song.play().then(() => $('hint').style.display = 'none').catch(e => {
+    if (e.name === 'NotAllowedError') $('hint').style.display = 'block';
+    else { missing = true; music(); }
+  });
+}
+// A tap before midnight unlocks sound, so it can start by itself later
+document.addEventListener('click', () => {
+  audio();
+  if (opened) return music();
+  song.muted = true;
+  song.play().then(() => { if (!opened) song.pause(); }).catch(() => {});
+});
+
+// Fireworks and sparkles
+const c = $('c'), x = c.getContext('2d');
+let ps = [];
+function size() { c.width = innerWidth; c.height = innerHeight; }
+size(); addEventListener('resize', size);
+function burst() {
+  const cx = c.width * (.15 + Math.random() * .7), cy = c.height * (.1 + Math.random() * .4);
+  const col = ['#ff8fc4','#ffd97a','#9fe8ff','#c8ffb0','#fff'][Math.random() * 5 | 0];
+  for (let k = 0; k < 36; k++) {
+    const a = Math.random() * 6.283, s = 1 + Math.random() * 4;
+    ps.push({x: cx, y: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s, a: 1, col});
+  }
+}
+(function draw() {
+  x.clearRect(0, 0, c.width, c.height);
+  ps = ps.filter(p => p.a > 0);
+  for (const p of ps) {
+    p.x += p.vx; p.y += p.vy; p.vx *= .97; p.vy = p.vy * .97 + .04; p.a -= .012;
+    x.globalAlpha = Math.max(p.a, 0);
+    x.fillStyle = p.col;
+    x.beginPath(); x.arc(p.x, p.y, Math.random() * 3 + 1, 0, 7); x.fill();
+  }
+  requestAnimationFrame(draw);
+})();
+
+// Countdown to 12:00 AM, 1 January 2027 (her phone's local time)
+// Add ?test to the link to see the gift open after 5 seconds
+const target = location.search.includes('test')
+  ? Date.now() + 5000
+  : new Date(2027, 0, 1, 0, 0, 0).getTime();
+function tick() {
+  const left = Math.ceil((target - Date.now()) / 1000);
+  if (left <= 0) {
+    if (opened) return;
+    opened = true;
+    document.body.classList.add('open');
+    music();
+    showWish();
+    if (!$('next')) setInterval(showWish, 4500);
+    for (let i = 0; i < 3; i++) setTimeout(burst, i * 500);
+    setInterval(burst, 2200);
+    setInterval(() => {
+      const h = document.createElement('span');
+      h.className = 'float';
+      h.textContent = ['💖','💕','🌸','✨'][Math.random() * 4 | 0];
+      h.style.left = Math.random() * 92 + 'vw';
+      h.style.fontSize = 1 + Math.random() + 'rem';
+      document.body.append(h);
+      setTimeout(() => h.remove(), 9000);
+    }, 900);
+    return;
+  }
+  $('timer').textContent = [left / 3600, left / 60 % 60, left % 60]
+    .map(v => String(Math.floor(v)).padStart(2, '0')).join(':');
+}
+tick(); setInterval(tick, 250);
+</script>
+</body>
+</html>
