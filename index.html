@@ -31,6 +31,8 @@ button{font:700 1rem Quicksand,system-ui,sans-serif;background:#ff9ac6;color:#3d
 .float{position:fixed;bottom:-40px;pointer-events:none;animation:up 9s linear forwards}
 @keyframes up{to{transform:translateY(-115vh) rotate(25deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){.float,canvas{display:none}.gift{animation:none}}
+#next{display:none}
+.open #next{display:inline-block}
 </style>
 </head>
 <body>
@@ -52,7 +54,7 @@ button{font:700 1rem Quicksand,system-ui,sans-serif;background:#ff9ac6;color:#3d
   <button id="next">Show a wish</button>
   <p id="hint">Tap anywhere for our music 🎵</p>
 </main>
-<audio id="song" src="Deewane Cinematic 1.mp3" loop preload="auto"></audio>
+<audio id="song" src="song.mp3" loop preload="auto"></audio>
 
 <script>
 const wishes = [
@@ -77,7 +79,7 @@ if ($('next')) $('next').onclick = showWish;
 // Music: song.mp3 if uploaded, otherwise a soft built-in tune
 const song = $('song');
 let ac, loop, n = 0, missing = false;
-song.onerror = () => { missing = true; music(); };
+song.onerror = () => { missing = true; if (opened) music(); };
 const tune = [523,659,784,1047,784,659,587,698,880,698,523,659,784,659,587,494];
 function note() {
   if (ac.state !== 'running') return;
@@ -107,9 +109,13 @@ function music() {
     else { missing = true; music(); }
   });
 }
-// Start right away; if the phone blocks sound, start on the first touch
-music();
-document.addEventListener('click', music);
+// No music before midnight. A tap on the timer page only unlocks sound, silently
+document.addEventListener('click', () => {
+  if (opened) return music();
+  audio();
+  song.muted = true;
+  song.play().then(() => { if (!opened) song.pause(); }).catch(() => {});
+});
 
 // Fireworks and sparkles
 const c = $('c'), x = c.getContext('2d');
