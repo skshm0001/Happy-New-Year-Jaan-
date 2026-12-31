@@ -50,7 +50,6 @@ button{font:700 1rem Quicksand,system-ui,sans-serif;background:#ff9ac6;color:#3d
   </div>
   <p id="wish" aria-live="polite"></p>
   <p id="hint">Tap anywhere for our music 🎵</p>
-  <button id="next">Show a wish</button>
 </main>
 <audio id="song" src="song.mp3" loop preload="auto"></audio>
 
@@ -142,7 +141,9 @@ function burst() {
 
 // Countdown to 12:00 AM, 1 January 2027 (her phone's local time)
 // Add ?test to the link to see the gift open after 5 seconds
-const target = 0;
+const target = location.search.includes('test')
+  ? Date.now() + 5000
+  : new Date(2027, 0, 1, 0, 0, 0).getTime();
 function tick() {
   const left = Math.ceil((target - Date.now()) / 1000);
   if (left <= 0) {
