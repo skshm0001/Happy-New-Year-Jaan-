@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Happy New Year, my love</title>
+<title>Happy New Year, Kharutai 🤭</title>
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -33,6 +33,7 @@ button{font:700 1rem Quicksand,system-ui,sans-serif;background:#ff9ac6;color:#3d
 @media (prefers-reduced-motion:reduce){.float,canvas{display:none}.gift{animation:none}}
 #next{display:none}
 .open #next{display:inline-block}
+#play{display:block;width:62px;height:62px;padding:0;margin:16px auto 0;border-radius:50%;font-size:1.5rem;box-shadow:0 0 20px #ff6fae}
 </style>
 </head>
 <body>
@@ -40,21 +41,22 @@ button{font:700 1rem Quicksand,system-ui,sans-serif;background:#ff9ac6;color:#3d
 <main>
   <div id="before">
     <h1>Something sweet is waiting for you 💌</h1>
-    <p>Tap once, turn your volume up and wait with me.</p>
+    <p>Tap the 🎵 button, turn your volume up and wait with me.</p>
     <div id="timer" role="timer">--:--:--</div>
   </div>
   <div id="surprise" aria-live="polite">
-    <h1>Happy New Year, my love 💖</h1>
-    <p class="bless">🌸 I bless ki tula 2027 madhe khup happiness bhetava 💗 Tu nehmi healthy rahvi, tula endless reasons bhetavet happy rahyla 🤧 Eka flower sarkhi roj tuzi beautiful smile pn bloom hwavi 🪷 tu jya pn goshtin sathi tuz best deties tya tula lavkar bhetavyt 🤞Tula lavkar success bhetavi, tu ani tuzi purn family safe ani happy rahvi ✨ ani may you always know how deeply you are loved 🫠💘 I love you so much Jaan thanks for making my life bright 🥹🫶 🤍</p>
+    <h1>Happy New Year, Kharutai 🤭</h1>
+    <p class="bless">🌸 I bless ki tula 2027 madhe khup happiness bhetava 💗 Tu nehmi healthy rahvi, tula endless reasons bhetavet happy rahyla 🤧 Eka flower sarkhi roj tuzi beautiful smile pn bloom hwavi 🪷 tu jya pn goshtin sathi tuz best deties tya tula lavkar bhetavyt 🤞Tula lavkar success bhetavi, tu ani tuzi purn family safe ani happy rahvi ✨ ani may you always know how deeply you are loved 🫠💘 I love you so much Jaan thanks for making my life bright 🥹🫶</p>
   </div>
   <div class="gift" aria-hidden="true">
     <div class="box"></div><div class="lid"><div class="bow">🎀</div></div>
   </div>
   <p id="wish" aria-live="polite"></p>
   <button id="next">Show a wish</button>
-  <p id="hint">Tap anywhere for our music 🎵</p>
+  <button id="play" aria-label="Play or pause music">🎵</button>
+  <p id="hint">Tap 🎵 for music</p>
 </main>
-<audio id="song" src="Deewane Cinematic 1.mp3" loop preload="auto"></audio>
+<audio id="song" src="Deevane Cinematic 1.mp3" loop preload="auto"></audio>
 
 <script>
 const wishes = [
@@ -97,9 +99,11 @@ function audio() {
   ac.resume();
 }
 function music() {
+  if (paused) return;
   if (missing) {
     audio();
     if (!loop) loop = setInterval(note, 450);
+    setTimeout(() => icon(ac.state === 'running'), 300);
     setTimeout(() => $('hint').style.display = ac.state === 'running' ? 'none' : 'block', 300);
     return;
   }
@@ -109,13 +113,29 @@ function music() {
     else { missing = true; music(); }
   });
 }
-// No music before midnight. A tap on the timer page only unlocks sound, silently
-document.addEventListener('click', () => {
-  if (opened) return music();
-  audio();
-  song.muted = true;
-  song.play().then(() => { if (!opened) song.pause(); }).catch(() => {});
-});
+// Before midnight the button gets music ready; after that it plays and pauses
+let playing = false, paused = false;
+const icon = on => { playing = on; $('play').textContent = on ? '⏸' : '▶'; };
+song.onplaying = () => { if (opened) icon(true); };
+$('play').onclick = () => {
+  if (!opened) {
+    audio();
+    song.muted = true;
+    song.play().then(() => { if (!opened) song.pause(); }).catch(() => {});
+    $('play').textContent = '💖';
+    $('wish').textContent = 'Music is ready for midnight 💕';
+    return;
+  }
+  if (playing) {
+    paused = true;
+    song.pause();
+    clearInterval(loop); loop = null;
+    icon(false);
+  } else {
+    paused = false;
+    music();
+  }
+};
 
 // Fireworks and sparkles
 const c = $('c'), x = c.getContext('2d');
@@ -153,6 +173,7 @@ function tick() {
     if (opened) return;
     opened = true;
     document.body.classList.add('open');
+    $('play').textContent = '▶';
     music();
     showWish();
     for (let i = 0; i < 3; i++) setTimeout(burst, i * 500);
